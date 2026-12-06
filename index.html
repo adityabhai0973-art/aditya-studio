@@ -1,0 +1,172 @@
+from pathlib import Path
+import zipfile, textwrap
+
+out = Path("/mnt/data/aditya_studio_website")
+out.mkdir(exist_ok=True)
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="Aditya Studio — affordable creative websites, posters, photo editing and reel editing.">
+  <title>Aditya Studio | Creative Digital Studio</title>
+  <style>
+    :root{--bg:#0d0d11;--panel:#15151c;--panel2:#1c1c25;--text:#f5f5f7;--muted:#a5a5b2;--line:#2b2b36;--accent:#b8a4ff;--accent2:#8e75ed}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+    header{position:sticky;top:0;z-index:5;background:#0d0d11eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:850;letter-spacing:.08em;font-size:17px}.brand span{color:var(--accent)}
+    .navlinks{display:flex;gap:25px;color:var(--muted);font-size:14px}.navlinks a:hover{color:white}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 19px;border-radius:999px;background:var(--accent);color:#17131f;font-weight:750;border:0;cursor:pointer;transition:.2s}
+    .btn:hover{transform:translateY(-2px);background:#c9bbff}.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+    .hero{padding:100px 0 82px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .dot{height:7px;width:7px;border-radius:50%;background:#8be0ae;box-shadow:0 0 14px #8be0ae}
+    h1{font-size:clamp(43px,6vw,72px);line-height:1.04;letter-spacing:-.055em;margin:20px 0}
+    h1 em{font-style:normal;color:var(--accent)}.lead{color:var(--muted);font-size:17px;max-width:550px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.hero-card{background:linear-gradient(145deg,#24212f,#14141b 65%);border:1px solid #393344;border-radius:28px;padding:26px;min-height:350px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 24px 90px #0008}
+    .card-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+    .showcase{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+    .tile{min-height:115px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#6f5ac4,#29213e);display:flex;flex-direction:column;justify-content:end;font-weight:750}
+    .tile:nth-child(2){background:linear-gradient(135deg,#333c54,#1c202c)}.tile:nth-child(3){background:linear-gradient(135deg,#8b6b8b,#33263a)}.tile:nth-child(4){background:linear-gradient(135deg,#515a68,#242833)}
+    .tile small{font-size:11px;opacity:.75;font-weight:500}.hero-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+    section{padding:76px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}
+    h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;line-height:1.1;margin:10px 0}.sub{color:var(--muted);max-width:520px;margin:0}
+    .services{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+    .service{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:23px;display:flex;flex-direction:column;min-height:220px}
+    .service .icon{height:42px;width:42px;border-radius:13px;background:#29243a;color:var(--accent);display:grid;place-items:center;font-size:20px}
+    .service h3{margin:17px 0 5px;font-size:18px}.service p{margin:0;color:var(--muted);font-size:14px}
+    .price-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:20px}.price{font-size:22px;font-weight:850}.price small{font-size:11px;color:var(--muted);font-weight:500}
+    .order-link{font-size:13px;color:var(--accent);font-weight:750}
+    .process{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{border-top:1px solid var(--line);padding:20px 8px}.step b{color:var(--accent);font-size:12px;letter-spacing:.12em}.step h3{margin:8px 0}.step p{color:var(--muted);font-size:14px;margin:0}
+    .portfolio-grid{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:14px}.work{min-height:210px;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:end;background:radial-gradient(circle at 70% 20%,#54458c,#201d2d 55%,#17171e)}
+    .work:nth-child(2){background:radial-gradient(circle at 70% 20%,#53647e,#202632 60%,#17171e)}.work:nth-child(3){background:radial-gradient(circle at 70% 20%,#865e80,#2d2030 60%,#17171e)}
+    .work small{color:#d1c8ed}.work h3{margin:6px 0 0}
+    .cta{background:linear-gradient(120deg,#29213d,#17151f);border:1px solid #403650;border-radius:28px;padding:42px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .cta p{color:var(--muted);margin-bottom:0}.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .contact-box,.form-box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:25px}
+    label{display:block;font-size:13px;color:var(--muted);margin:13px 0 6px}input,select,textarea{width:100%;padding:13px 14px;border-radius:12px;background:#0e0e13;border:1px solid var(--line);color:white;font:inherit;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:90px;resize:vertical}
+    footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .muted{color:var(--muted)}.mobile-menu{display:none}
+    @media(max-width:800px){.hero{grid-template-columns:1fr;padding:72px 0 50px;gap:30px}.hero-card{min-height:300px}.services{grid-template-columns:repeat(2,1fr)}.portfolio-grid{grid-template-columns:1fr 1fr}.work:first-child{grid-column:span 2}.contact-grid{grid-template-columns:1fr}.cta{align-items:flex-start;flex-direction:column}}
+    @media(max-width:560px){nav{height:64px}.navlinks{display:none}.navlinks.open{display:flex;position:absolute;top:64px;left:0;right:0;background:#111117;flex-direction:column;padding:20px 5%;border-bottom:1px solid var(--line)}.mobile-menu{display:inline-flex}.nav-cta{display:none}.hero{padding-top:58px}section{padding:56px 0}.services,.process,.portfolio-grid{grid-template-columns:1fr}.work:first-child{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}.hero-card{padding:20px}.cta{padding:28px}.hero-foot{gap:10px;flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="brand" href="#home">ADITYA <span>STUDIO.</span></a>
+  <div class="navlinks" id="navlinks"><a href="#services">Services</a><a href="#work">Portfolio</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+  <div style="display:flex;gap:10px"><a class="btn nav-cta" href="#contact">Start a project ↗</a><button class="btn ghost mobile-menu" onclick="document.getElementById('navlinks').classList.toggle('open')" aria-label="Toggle menu">☰</button></div>
+</nav></div></header>
+<main id="home">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Creative digital studio</div>
+      <h1>Ideas into <em>impactful</em> digital experiences.</h1>
+      <p class="lead">We help you stand out with custom websites, eye-catching designs and creative content — without the agency-level price tag.</p>
+      <div class="actions"><a class="btn" href="#services">Explore services ↗</a><a class="btn ghost" href="#work">View our work</a></div>
+      <p class="muted" style="font-size:12px;margin-top:22px">Made for creators, celebrations and growing businesses.</p>
+    </div>
+    <div class="hero-card">
+      <div class="card-top"><span>ADITYA STUDIO / 001</span><span>EST. 2026</span></div>
+      <div><div class="eyebrow">Design • Create • Deliver</div><div class="showcase">
+        <div class="tile"><small>01 / WEB</small>Websites</div><div class="tile"><small>02 / VISUALS</small>Photo edits</div>
+        <div class="tile"><small>03 / SOCIAL</small>Posters</div><div class="tile"><small>04 / VIDEO</small>Reels</div>
+      </div></div>
+      <div class="hero-foot"><span>CREATIVE WORK, MADE SIMPLE</span><span>✦ INDIA</span></div>
+    </div>
+  </div>
+  <section id="services"><div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">What we do</div><h2>Services & pricing</h2><p class="sub">Clear starting prices. Tell us what you need and we'll discuss the details before starting.</p></div></div>
+    <div class="services">
+      <article class="service"><div class="icon">♡</div><h3>Birthday Website</h3><p>A personal, memorable webpage for someone's special day.</p><div class="price-row"><div class="price">₹100 <small>/ starting</small></div><a class="order-link" href="#contact" data-service="Birthday Website">Order ↗</a></div></article>
+      <article class="service"><div class="icon">✧</div><h3>Photo Editing</h3><p>Clean edits and creative enhancements for your photos.</p><div class="price-row"><div class="price">₹50 <small>/ starting</small></div><a class="order-link" href="#contact" data-service="Photo Editing">Order ↗</a></div></article>
+      <article class="service"><div class="icon">▧</div><h3>Instagram Poster</h3><p>Scroll-stopping designs for posts, announcements and stories.</p><div class="price-row"><div class="price">₹70 <small>/ starting</small></div><a class="order-link" href="#contact" data-service="Instagram Poster">Order ↗</a></div></article>
+      <article class="service"><div class="icon">▶</div><h3>Reel Editing</h3><p>Short-form video edits for your social media content.</p><div class="price-row"><div class="price">₹110 <small>/ starting</small></div><a class="order-link" href="#contact" data-service="Reel Editing">Order ↗</a></div></article>
+      <article class="service"><div class="icon">▣</div><h3>Business Poster</h3><p>Promotional creatives for shops, brands and small businesses.</p><div class="price-row"><div class="price">₹90 <small>/ starting</small></div><a class="order-link" href="#contact" data-service="Business Poster">Order ↗</a></div></article>
+      <article class="service"><div class="icon">＋</div><h3>Custom Project</h3><p>Have a different idea? Share the brief and get a quote.</p><div class="price-row"><div class="price">Let's talk</div><a class="order-link" href="#contact" data-service="Custom Project">Enquire ↗</a></div></article>
+    </div>
+  </div></section>
+  <section id="work"><div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Selected work</div><h2>A little preview</h2><p class="sub">Replace these sample tiles with your real projects as your portfolio grows.</p></div></div>
+    <div class="portfolio-grid">
+      <div class="work"><small>WEB DESIGN / SAMPLE</small><h3>Celebration websites</h3></div>
+      <div class="work"><small>SOCIAL DESIGN / SAMPLE</small><h3>Social media creatives</h3></div>
+      <div class="work"><small>PHOTO EDIT / SAMPLE</small><h3>Creative visuals</h3></div>
+    </div>
+  </div></section>
+  <section id="about"><div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Why Aditya Studio</div><h2>Good design should be accessible.</h2><p class="sub">Aditya Studio is a growing independent creative studio focused on simple communication, thoughtful design and reliable delivery. Every project starts with understanding what you want to achieve.</p></div></div>
+    <div class="process"><div class="step"><b>01 / SHARE</b><h3>Tell us your idea</h3><p>Send your requirements, references and deadline.</p></div><div class="step"><b>02 / CREATE</b><h3>We make it</h3><p>We confirm the scope and price, then work on your project.</p></div><div class="step"><b>03 / DELIVER</b><h3>Get your work</h3><p>Review the result and receive the final files.</p></div></div>
+  </div></section>
+  <section><div class="wrap"><div class="cta"><div><div class="eyebrow">Have a project in mind?</div><h2>Let's create something great.</h2><p>Share your idea with Aditya Studio. We'll get back to you on WhatsApp.</p></div><a class="btn" href="#contact">Start your order ↗</a></div></div></section>
+  <section id="contact"><div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Get in touch</div><h2>Let's talk about your project.</h2><p class="sub">Fill this short form. It will open WhatsApp with your order details ready to send.</p></div></div>
+    <div class="contact-grid">
+      <div class="contact-box"><div class="eyebrow">Direct contact</div><h3>Aditya Studio</h3><p class="muted">For orders, questions and custom project enquiries.</p><p>✉ WhatsApp: <strong>+91 78797 79631</strong></p><a class="btn" href="https://wa.me/917879779631?text=Hi%20Aditya%20Studio%2C%20I%20want%20to%20enquire%20about%20a%20service." target="_blank" rel="noopener">Chat on WhatsApp ↗</a><p class="muted" style="font-size:12px;margin-top:20px">Please confirm the final price, delivery time and requirements before placing an order.</p></div>
+      <form class="form-box" id="orderForm"><div class="eyebrow">Order enquiry</div>
+        <label for="name">Your name</label><input id="name" name="name" placeholder="Enter your name" required>
+        <label for="service">Choose a service</label><select id="service" name="service"><option>Birthday Website</option><option>Photo Editing</option><option>Instagram Poster</option><option>Reel Editing</option><option>Business Poster</option><option>Custom Project</option></select>
+        <label for="details">Project details</label><textarea id="details" name="details" placeholder="Tell us what you need, size, style or deadline..."></textarea>
+        <button class="btn" type="submit" style="width:100%;margin-top:18px">Send enquiry on WhatsApp ↗</button>
+      </form>
+    </div>
+  </div></section>
+</main>
+<footer><div class="wrap footer-inner"><span>© <span id="year"></span> Aditya Studio. All rights reserved.</span><span>Designed with care · India</span></div></footer>
+<script>
+  const phone = "917879779631";
+  document.getElementById("year").textContent = new Date().getFullYear();
+  document.querySelectorAll("[data-service]").forEach(link => link.addEventListener("click", () => {
+    document.getElementById("service").value = link.dataset.service;
+  }));
+  document.getElementById("orderForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    const service = document.getElementById("service").value;
+    const details = document.getElementById("details").value.trim();
+    const message = `Hi Aditya Studio!%0A%0AMy name: ${encodeURIComponent(name)}%0AService: ${encodeURIComponent(service)}%0AProject details: ${encodeURIComponent(details || "Not specified yet")}%0A%0APlease share the next steps and final price.`;
+    window.open(`https://wa.me/${phone}?text=${message}`, "_blank", "noopener");
+  });
+</script>
+</body>
+</html>'''
+
+(out / "index.html").write_text(html, encoding="utf-8")
+readme = """ADITYA STUDIO WEBSITE
+
+Files:
+- index.html: complete responsive website
+
+Preview:
+Open index.html in a browser.
+
+Publish free with GitHub Pages:
+1. Sign in to GitHub and create a new public repository named aditya-studio.
+2. Upload index.html to the repository root.
+3. Open Settings > Pages.
+4. Under Build and deployment, choose Deploy from a branch.
+5. Select main and /(root), then Save.
+6. After publishing, GitHub will show your public website URL.
+
+WhatsApp orders:
+The website currently opens WhatsApp chat to +91 78797 79631 with the customer's order details prefilled.
+Change the phone number in the `phone` constant and WhatsApp link if you ever use a different business number.
+
+Before publishing:
+- Replace the sample portfolio tiles with real work you have permission to display.
+- Check all prices and delivery promises.
+- Consider using a separate business WhatsApp number if you want to keep your personal number private.
+"""
+(out / "README.txt").write_text(readme, encoding="utf-8")
+zip_path = Path("/mnt/data/aditya_studio_website.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    z.write(out / "index.html", "aditya-studio/index.html")
+    z.write(out / "README.txt", "aditya-studio/README.txt")
+
+print("Created website files:")
+print(out / "index.html")
+print(zip_path)
